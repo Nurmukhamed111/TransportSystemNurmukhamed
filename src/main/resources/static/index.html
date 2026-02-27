@@ -1,0 +1,733 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+<title>TransportMS — Нұрмұхамед Жұманазар</title>
+<style>
+  :root {
+    --black: #0a0a0a;
+    --dark: #141414;
+    --card: #1c1c1c;
+    --border: #2a2a2a;
+    --muted: #555;
+    --light: #999;
+    --white: #f0f0f0;
+    --accent: #ffffff;
+  }
+
+  /* ── RESET & BASE ── */
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+  html { scroll-behavior: smooth; }
+  body { font-family: 'Segoe UI', system-ui, sans-serif; background: var(--black); color: var(--white); overflow-x: hidden; }
+
+  /* ── ANIMATIONS ── */
+  @keyframes fadeUp   { from { opacity:0; transform:translateY(30px); } to { opacity:1; transform:translateY(0); } }
+  @keyframes fadeIn   { from { opacity:0; } to { opacity:1; } }
+  @keyframes slideLeft{ from { opacity:0; transform:translateX(60px); } to { opacity:1; transform:translateX(0); } }
+  @keyframes pulse    { 0%,100% { opacity:1; } 50% { opacity:.5; } }
+  @keyframes carDrive { from { transform:translateX(-120px); opacity:0; } to { transform:translateX(0); opacity:1; } }
+  @keyframes glow     { 0%,100% { box-shadow:0 0 20px rgba(255,255,255,0.05); } 50% { box-shadow:0 0 40px rgba(255,255,255,0.12); } }
+  @keyframes spin     { to { transform:rotate(360deg); } }
+  @keyframes countUp  { from { opacity:0; transform:scale(0.5); } to { opacity:1; transform:scale(1); } }
+
+  .anim-fadeup   { animation: fadeUp 0.6s ease both; }
+  .anim-fadein   { animation: fadeIn 0.5s ease both; }
+  .anim-slideleft{ animation: slideLeft 0.7s ease both; }
+  .delay-1 { animation-delay: 0.1s; }
+  .delay-2 { animation-delay: 0.2s; }
+  .delay-3 { animation-delay: 0.3s; }
+  .delay-4 { animation-delay: 0.4s; }
+  .delay-5 { animation-delay: 0.5s; }
+
+  /* ── HEADER ── */
+  header {
+    position: sticky; top: 0; z-index: 200;
+    background: rgba(10,10,10,0.92);
+    backdrop-filter: blur(12px);
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; justify-content: space-between;
+    padding: 0 48px; height: 64px;
+    animation: fadeIn 0.4s ease;
+  }
+  .logo { display: flex; align-items: center; gap: 12px; }
+  .logo-icon {
+    width: 38px; height: 38px; background: var(--white); border-radius: 10px;
+    display: flex; align-items: center; justify-content: center; font-size: 20px;
+    animation: glow 3s ease infinite;
+  }
+  .logo-name { font-size: 1.05rem; font-weight: 700; }
+  .logo-name span { color: var(--light); font-weight: 400; font-size: 0.8rem; display: block; margin-top: 1px; }
+  nav { display: flex; gap: 2px; }
+  nav a {
+    color: var(--light); text-decoration: none; padding: 8px 18px;
+    border-radius: 7px; font-size: 0.88rem; font-weight: 500;
+    cursor: pointer; transition: all 0.2s; border: 1px solid transparent;
+  }
+  nav a:hover { color: var(--white); background: #1e1e1e; }
+  nav a.active { color: var(--white); background: #1e1e1e; border-color: var(--border); }
+
+  /* ── HERO ── */
+  .hero {
+    min-height: 92vh;
+    display: flex; align-items: center;
+    padding: 0 48px;
+    border-bottom: 1px solid var(--border);
+    position: relative; overflow: hidden;
+    background: radial-gradient(ellipse at 20% 50%, #1a1a1a 0%, #0a0a0a 60%);
+  }
+  .hero-bg-dots {
+    position: absolute; inset: 0;
+    background-image: radial-gradient(circle, #2a2a2a 1px, transparent 1px);
+    background-size: 32px 32px;
+    opacity: 0.4;
+    pointer-events: none;
+  }
+  .hero-content { flex: 1; z-index: 1; max-width: 560px; }
+  .hero-tag {
+    display: inline-flex; align-items: center; gap: 8px;
+    border: 1px solid var(--border); color: var(--light);
+    padding: 5px 14px; border-radius: 20px;
+    font-size: 0.75rem; letter-spacing: 1.5px; text-transform: uppercase;
+    margin-bottom: 28px;
+    animation: fadeUp 0.6s ease 0.1s both;
+  }
+  .hero-tag::before { content: ''; width: 6px; height: 6px; background: #4caf50; border-radius: 50%; animation: pulse 2s infinite; }
+  .hero h1 {
+    font-size: clamp(2.2rem, 4vw, 3.4rem); font-weight: 800; line-height: 1.1;
+    margin-bottom: 20px; letter-spacing: -0.5px;
+    animation: fadeUp 0.6s ease 0.2s both;
+  }
+  .hero h1 .gray { color: var(--light); }
+  .hero p {
+    color: var(--light); font-size: 1rem; line-height: 1.75;
+    margin-bottom: 36px;
+    animation: fadeUp 0.6s ease 0.3s both;
+  }
+  .hero-btns { display: flex; gap: 12px; animation: fadeUp 0.6s ease 0.4s both; }
+  .hero-stats {
+    display: flex; gap: 36px; margin-top: 56px; padding-top: 36px;
+    border-top: 1px solid var(--border);
+    animation: fadeUp 0.6s ease 0.5s both;
+  }
+  .hero-stat .num { font-size: 2rem; font-weight: 800; animation: countUp 0.6s ease both; }
+  .hero-stat .lbl { color: var(--light); font-size: 0.82rem; margin-top: 3px; }
+
+  /* ── CAR IMAGE ── */
+  .hero-car {
+    flex: 1; display: flex; justify-content: flex-end; align-items: center;
+    z-index: 1; padding-right: 20px;
+    animation: carDrive 1s ease 0.3s both;
+  }
+  .hero-car img {
+    width: 100%; max-width: 520px;
+    filter: drop-shadow(0 20px 60px rgba(255,255,255,0.08));
+    transition: transform 0.4s ease, filter 0.4s ease;
+  }
+  .hero-car img:hover {
+    transform: scale(1.03) translateY(-8px);
+    filter: drop-shadow(0 30px 80px rgba(255,255,255,0.15));
+  }
+
+  /* ── BUTTONS ── */
+  .btn { padding: 12px 28px; border-radius: 9px; font-size: 0.92rem; font-weight: 600;
+    cursor: pointer; border: none; transition: all 0.2s; text-decoration: none;
+    display: inline-flex; align-items: center; gap: 8px; }
+  .btn-white { background: var(--white); color: #0a0a0a; }
+  .btn-white:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 8px 24px rgba(255,255,255,0.15); }
+  .btn-outline { background: transparent; color: var(--white); border: 1px solid var(--border); }
+  .btn-outline:hover { background: #1e1e1e; transform: translateY(-2px); }
+  .btn-sm { padding: 9px 20px; border-radius: 7px; font-size: 0.86rem; font-weight: 600;
+    cursor: pointer; transition: all 0.18s; border: none; }
+  .btn-prim { background: var(--white); color: #0a0a0a; }
+  .btn-prim:hover { background: #fff; transform: translateY(-1px); box-shadow: 0 6px 20px rgba(255,255,255,0.12); }
+  .btn-ghost { background: transparent; color: var(--white); border: 1px solid var(--border); }
+  .btn-ghost:hover { background: #1e1e1e; }
+  .btn-danger { background: transparent; color: #ff6b6b; border: 1px solid #3a1a1a; }
+  .btn-danger:hover { background: #2a1010; }
+
+  /* ── SECTIONS ── */
+  .section { display: none; }
+  .section.active { display: block; }
+  .page-wrap { max-width: 1100px; margin: 0 auto; padding: 52px 24px 72px; }
+
+  /* ── PAGE TITLE ── */
+  .page-title { margin-bottom: 36px; animation: fadeUp 0.5s ease both; }
+  .page-title h2 { font-size: 1.9rem; font-weight: 800; }
+  .page-title p { color: var(--light); margin-top: 6px; font-size: 0.9rem; }
+
+  /* ── CARDS ── */
+  .card {
+    background: var(--card); border: 1px solid var(--border);
+    border-radius: 14px; padding: 28px; margin-bottom: 20px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .card:hover { border-color: #3a3a3a; box-shadow: 0 4px 24px rgba(0,0,0,0.4); }
+  .card-title {
+    font-size: 0.95rem; font-weight: 700; color: var(--white);
+    margin-bottom: 20px; padding-bottom: 14px; border-bottom: 1px solid var(--border);
+    display: flex; align-items: center; gap: 8px;
+  }
+
+  /* ── STAT CARDS ── */
+  .grid3 { display: grid; grid-template-columns: repeat(3,1fr); gap: 16px; margin-bottom: 28px; }
+  .stat {
+    background: var(--card); border: 1px solid var(--border); border-radius: 14px;
+    padding: 26px; cursor: default;
+    transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+    animation: fadeUp 0.5s ease both;
+  }
+  .stat:hover { transform: translateY(-4px); border-color: #444; box-shadow: 0 8px 32px rgba(0,0,0,0.5); }
+  .stat .s-icon { font-size: 1.6rem; margin-bottom: 14px; display: block; }
+  .stat .s-num { font-size: 2.6rem; font-weight: 800; line-height: 1; }
+  .stat .s-lbl { color: var(--light); font-size: 0.82rem; margin-top: 6px; letter-spacing: 0.3px; }
+
+  /* ── GRID ── */
+  .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 18px; }
+  @media(max-width:768px) {
+    .grid2, .grid3 { grid-template-columns: 1fr; }
+    header { padding: 0 20px; }
+    nav { gap: 0; }
+    nav a { padding: 8px 12px; font-size: 0.8rem; }
+    .hero { padding: 60px 20px 40px; flex-direction: column; }
+    .hero-car { display: none; }
+    .hero h1 { font-size: 2rem; }
+  }
+
+  /* ── FORM ── */
+  label { font-size: 0.78rem; color: var(--light); display: block; margin-bottom: 5px; letter-spacing: 0.3px; text-transform: uppercase; }
+  input, select {
+    width: 100%; padding: 10px 14px;
+    background: #111; border: 1px solid var(--border);
+    color: var(--white); border-radius: 8px; font-size: 0.9rem;
+    outline: none; margin-bottom: 14px;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+  input::placeholder { color: var(--muted); }
+  input:focus, select:focus { border-color: #555; box-shadow: 0 0 0 3px rgba(255,255,255,0.04); }
+  select option { background: #1c1c1c; }
+  .row { display: flex; gap: 10px; align-items: flex-end; flex-wrap: wrap; }
+
+  /* ── RESPONSE ── */
+  .resp {
+    margin-top: 14px; background: #0d0d0d; border: 1px solid var(--border);
+    border-radius: 9px; padding: 14px 16px;
+    font-family: 'Cascadia Code','Courier New', monospace; font-size: 0.82rem;
+    color: #6ee7a0; white-space: pre-wrap; min-height: 52px; max-height: 260px; overflow-y: auto;
+    transition: border-color 0.2s;
+  }
+  .resp.err { color: #ff8888; border-color: #3a1a1a; }
+
+  /* ── TABLE ── */
+  .tbl-wrap { overflow-x: auto; margin-top: 16px; }
+  table { width: 100%; border-collapse: collapse; font-size: 0.875rem; }
+  thead tr { border-bottom: 1px solid var(--border); }
+  th { padding: 10px 14px; text-align: left; color: var(--muted); font-weight: 600; font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.8px; }
+  td { padding: 12px 14px; border-bottom: 1px solid #1a1a1a; color: var(--white); transition: background 0.15s; }
+  tbody tr:hover td { background: #1e1e1e; }
+
+  /* ── BADGES ── */
+  .badge { display: inline-block; padding: 3px 10px; border-radius: 20px; font-size: 0.72rem; font-weight: 700; letter-spacing: 0.3px; }
+  .b-active   { background:#0d2e1a; color:#6ee7a0; border:1px solid #1a4a2a; }
+  .b-inactive { background:#2e0d0d; color:#ff8888; border:1px solid #4a1a1a; }
+  .b-maint    { background:#2e250d; color:#ffd17a; border:1px solid #4a3a1a; }
+  .b-monthly  { background:#0d1a2e; color:#7ab8ff; border:1px solid #1a2e4a; }
+  .b-student  { background:#1e0d2e; color:#c87aff; border:1px solid #3a1a4a; }
+  .b-single   { background:#0d2a2a; color:#7ae0e0; border:1px solid #1a3a3a; }
+
+  /* ── EMPTY ── */
+  .empty { text-align:center; padding:40px 0; color:var(--muted); font-size:0.88rem; }
+
+  /* ── FOOTER ── */
+  footer {
+    border-top: 1px solid var(--border);
+    padding: 28px 48px;
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--muted); font-size: 0.82rem;
+  }
+  footer strong { color: var(--white); }
+
+  /* ── LOADER ── */
+  .loader { display:inline-block; width:16px; height:16px; border:2px solid #333; border-top-color:#888; border-radius:50%; animation:spin 0.8s linear infinite; vertical-align:middle; margin-right:8px; }
+</style>
+</head>
+<body>
+
+<!-- ══ HEADER ══ -->
+<header>
+  <div class="logo">
+    <div class="logo-icon">🚌</div>
+    <div class="logo-name">
+      TransportMS
+      <span>Нұрмұхамед Жұманазар</span>
+    </div>
+  </div>
+  <nav>
+    <a class="active" onclick="go('home',this)">🏠 Главная</a>
+    <a onclick="go('buses',this)">🚌 Автобусы</a>
+    <a onclick="go('passengers',this)">👥 Пассажиры</a>
+    <a onclick="go('services',this)">🗺️ Маршруты</a>
+  </nav>
+</header>
+
+<!-- ══════════════ HOME ══════════════ -->
+<div id="home" class="section active">
+  <div class="hero">
+    <div class="hero-bg-dots"></div>
+
+    <!-- CONTENT LEFT -->
+    <div class="hero-content">
+      <div class="hero-tag">Transport Management System · Kazakhstan</div>
+      <h1>
+        Система управления<br/>
+        <span class="gray">транспортом</span>
+      </h1>
+      <p>
+        Полноценная REST API платформа для управления автобусным парком,
+        регистрации пассажиров и контроля маршрутов Казахстана.
+      </p>
+      <div class="hero-btns">
+        <button class="btn btn-white" onclick="go('buses', document.querySelectorAll('nav a')[1])">Управлять автобусами →</button>
+        <button class="btn btn-outline" onclick="go('services', document.querySelectorAll('nav a')[3])">Маршруты</button>
+      </div>
+      <div class="hero-stats">
+        <div class="hero-stat">
+          <div class="num" id="h-buses">—</div>
+          <div class="lbl">Автобусов</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num" id="h-pass">—</div>
+          <div class="lbl">Пассажиров</div>
+        </div>
+        <div class="hero-stat">
+          <div class="num" id="h-svc">—</div>
+          <div class="lbl">Маршрутов</div>
+        </div>
+      </div>
+    </div>
+
+    <!-- CAR IMAGE RIGHT -->
+    <div class="hero-car">
+      <img
+        src="https://www.pngplay.com/wp-content/uploads/13/Mercedes-Benz-Bus-PNG-Photos.png"
+        alt="Автобус Mercedes-Benz"
+        onerror="this.src='https://upload.wikimedia.org/wikipedia/commons/thumb/4/47/MAN_Lion%27s_City_bus_Hamburg.jpg/1280px-MAN_Lion%27s_City_bus_Hamburg.jpg'; this.style.borderRadius='14px';"
+      />
+    </div>
+  </div>
+
+  <!-- STATS + TABLE -->
+  <div class="page-wrap">
+    <div class="grid3">
+      <div class="stat delay-1"><span class="s-icon">🚌</span><div class="s-num" id="s-buses">—</div><div class="s-lbl">Автобусов в системе</div></div>
+      <div class="stat delay-2"><span class="s-icon">👥</span><div class="s-num" id="s-pass">—</div><div class="s-lbl">Зарегистрированных пассажиров</div></div>
+      <div class="stat delay-3"><span class="s-icon">🗺️</span><div class="s-num" id="s-svc">—</div><div class="s-lbl">Активных маршрутов</div></div>
+    </div>
+    <div class="card">
+      <div class="card-title">🗺️ Все маршруты</div>
+      <div id="home-svc-tbl"><div class="empty">Загрузка данных...</div></div>
+    </div>
+    <div class="card delay-2">
+      <div class="card-title">🚌 Список автобусов</div>
+      <div id="home-bus-tbl"><div class="empty">Загрузка данных...</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ BUSES ══════════════ -->
+<div id="buses" class="section">
+  <div class="page-wrap">
+    <div class="page-title">
+      <h2>🚌 Автобусы</h2>
+      <p>Управление автобусным парком — добавление, редактирование, удаление</p>
+    </div>
+    <div class="grid2">
+      <!-- LEFT: ADD -->
+      <div class="card delay-1">
+        <div class="card-title">➕ Добавить автобус <small style="color:var(--muted);font-weight:400">POST /api/buses</small></div>
+        <label>Номер маршрута</label><input id="b-route" placeholder="101"/>
+        <label>Марка / Модель</label><input id="b-brand" placeholder="Mercedes-Benz Citaro"/>
+        <label>Вместимость (мест)</label><input id="b-cap" type="number" placeholder="80"/>
+        <label>Статус</label>
+        <select id="b-status">
+          <option value="ACTIVE">ACTIVE — активен</option>
+          <option value="INACTIVE">INACTIVE — неактивен</option>
+          <option value="MAINTENANCE">MAINTENANCE — техобслуживание</option>
+        </select>
+        <button class="btn-sm btn-prim" onclick="busCreate()">Добавить</button>
+        <div class="resp" id="r-bcreate">Ответ сервера...</div>
+      </div>
+      <!-- RIGHT -->
+      <div>
+        <div class="card delay-2">
+          <div class="card-title">🔍 Найти по ID <small style="color:var(--muted);font-weight:400">GET /api/buses/{id}</small></div>
+          <div class="row">
+            <div style="flex:1"><label>ID</label><input id="b-gid" placeholder="1" style="margin-bottom:0"/></div>
+            <button class="btn-sm btn-ghost" onclick="busGet()">Найти</button>
+          </div>
+          <div class="resp" id="r-bget">Ответ сервера...</div>
+        </div>
+        <div class="card delay-3">
+          <div class="card-title">🔄 Изменить статус <small style="color:var(--muted);font-weight:400">PATCH</small></div>
+          <div class="row">
+            <div><label>ID</label><input id="b-pid" placeholder="1" style="width:80px;margin-bottom:0"/></div>
+            <div style="flex:1"><label>Статус</label>
+              <select id="b-pstat" style="margin-bottom:0">
+                <option value="ACTIVE">ACTIVE</option>
+                <option value="INACTIVE">INACTIVE</option>
+                <option value="MAINTENANCE">MAINTENANCE</option>
+              </select>
+            </div>
+            <button class="btn-sm btn-ghost" onclick="busPatch()">Изменить</button>
+          </div>
+          <div class="resp" id="r-bpatch">Ответ сервера...</div>
+        </div>
+        <div class="card delay-4">
+          <div class="card-title">🗑️ Удалить <small style="color:var(--muted);font-weight:400">DELETE /api/buses/{id}</small></div>
+          <div class="row">
+            <div style="flex:1"><label>ID</label><input id="b-did" placeholder="1" style="margin-bottom:0"/></div>
+            <button class="btn-sm btn-danger" onclick="busDel()">Удалить</button>
+          </div>
+          <div class="resp" id="r-bdel">Ответ сервера...</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="card delay-2">
+      <div class="card-title">✏️ Обновить автобус <small style="color:var(--muted);font-weight:400">PUT /api/buses/{id}</small></div>
+      <div class="grid2">
+        <div>
+          <label>ID автобуса</label><input id="b-uid" placeholder="1"/>
+          <label>Номер маршрута</label><input id="b-uroute" placeholder="202"/>
+        </div>
+        <div>
+          <label>Марка</label><input id="b-ubrand" placeholder="MAN Lion's City"/>
+          <label>Вместимость</label><input id="b-ucap" type="number" placeholder="75"/>
+        </div>
+      </div>
+      <label>Статус</label>
+      <select id="b-ustat" style="max-width:280px">
+        <option value="ACTIVE">ACTIVE</option>
+        <option value="INACTIVE">INACTIVE</option>
+        <option value="MAINTENANCE">MAINTENANCE</option>
+      </select><br/>
+      <button class="btn-sm btn-prim" onclick="busUpdate()">Сохранить изменения</button>
+      <div class="resp" id="r-bupd">Ответ сервера...</div>
+    </div>
+
+    <div class="card delay-3">
+      <div class="card-title" style="justify-content:space-between">
+        <span>📋 Все автобусы <small style="color:var(--muted);font-weight:400">GET /api/buses</small></span>
+        <button class="btn-sm btn-ghost" onclick="busAll()">↻ Обновить</button>
+      </div>
+      <div class="tbl-wrap" id="buses-tbl"><div class="empty">Нажмите «↻ Обновить»</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ PASSENGERS ══════════════ -->
+<div id="passengers" class="section">
+  <div class="page-wrap">
+    <div class="page-title">
+      <h2>👥 Пассажиры</h2>
+      <p>Регистрация и управление пассажирами транспортной системы</p>
+    </div>
+    <div class="grid2">
+      <div class="card delay-1">
+        <div class="card-title">➕ Зарегистрировать <small style="color:var(--muted);font-weight:400">POST /api/passengers</small></div>
+        <label>Имя</label><input id="p-fn" placeholder="Алибек"/>
+        <label>Фамилия</label><input id="p-ln" placeholder="Джаксыбеков"/>
+        <label>Email</label><input id="p-em" placeholder="alibek@mail.kz"/>
+        <label>Телефон</label><input id="p-ph" placeholder="+77011234567"/>
+        <label>Тип билета</label>
+        <select id="p-tk">
+          <option value="SINGLE">SINGLE — разовый</option>
+          <option value="MONTHLY">MONTHLY — месячный</option>
+          <option value="STUDENT">STUDENT — студенческий</option>
+        </select>
+        <button class="btn-sm btn-prim" onclick="passCreate()">Зарегистрировать</button>
+        <div class="resp" id="r-pcreate">Ответ сервера...</div>
+      </div>
+      <div>
+        <div class="card delay-2">
+          <div class="card-title">🔍 Найти по ID <small style="color:var(--muted);font-weight:400">GET /api/passengers/{id}</small></div>
+          <div class="row">
+            <div style="flex:1"><label>ID</label><input id="p-gid" placeholder="1" style="margin-bottom:0"/></div>
+            <button class="btn-sm btn-ghost" onclick="passGet()">Найти</button>
+          </div>
+          <div class="resp" id="r-pget">Ответ сервера...</div>
+        </div>
+        <div class="card delay-3">
+          <div class="card-title">🎫 Фильтр по билету <small style="color:var(--muted);font-weight:400">GET /ticket/{type}</small></div>
+          <div class="row">
+            <div style="flex:1"><label>Тип</label>
+              <select id="p-ftk" style="margin-bottom:0">
+                <option value="SINGLE">SINGLE</option>
+                <option value="MONTHLY">MONTHLY</option>
+                <option value="STUDENT">STUDENT</option>
+              </select>
+            </div>
+            <button class="btn-sm btn-ghost" onclick="passByTicket()">Найти</button>
+          </div>
+          <div class="tbl-wrap" id="pass-ticket-tbl"></div>
+        </div>
+        <div class="card delay-4">
+          <div class="card-title">🗑️ Удалить <small style="color:var(--muted);font-weight:400">DELETE /api/passengers/{id}</small></div>
+          <div class="row">
+            <div style="flex:1"><label>ID</label><input id="p-did" placeholder="1" style="margin-bottom:0"/></div>
+            <button class="btn-sm btn-danger" onclick="passDel()">Удалить</button>
+          </div>
+          <div class="resp" id="r-pdel">Ответ сервера...</div>
+        </div>
+      </div>
+    </div>
+    <div class="card delay-3">
+      <div class="card-title" style="justify-content:space-between">
+        <span>📋 Все пассажиры <small style="color:var(--muted);font-weight:400">GET /api/passengers</small></span>
+        <button class="btn-sm btn-ghost" onclick="passAll()">↻ Обновить</button>
+      </div>
+      <div class="tbl-wrap" id="pass-tbl"><div class="empty">Нажмите «↻ Обновить»</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══════════════ SERVICES ══════════════ -->
+<div id="services" class="section">
+  <div class="page-wrap">
+    <div class="page-title">
+      <h2>🗺️ Маршруты</h2>
+      <p>Транспортные маршруты Казахстана — расписание и стоимость</p>
+    </div>
+    <div class="grid2">
+      <div class="card delay-1">
+        <div class="card-title">➕ Добавить маршрут <small style="color:var(--muted);font-weight:400">POST /api/services</small></div>
+        <label>Название</label><input id="s-name" placeholder="Маршрут Алматы–Астана"/>
+        <label>Откуда</label><input id="s-from" placeholder="Алматы"/>
+        <label>Куда</label><input id="s-to" placeholder="Астана"/>
+        <div class="grid2" style="gap:10px">
+          <div><label>Отправление</label><input id="s-dep" placeholder="08:00"/></div>
+          <div><label>Прибытие</label><input id="s-arr" placeholder="16:00"/></div>
+        </div>
+        <label>Цена (₸)</label><input id="s-price" type="number" placeholder="4500"/>
+        <button class="btn-sm btn-prim" onclick="svcCreate()">Добавить маршрут</button>
+        <div class="resp" id="r-screate">Ответ сервера...</div>
+      </div>
+      <div>
+        <div class="card delay-2">
+          <div class="card-title">🔍 Поиск по направлению <small style="color:var(--muted);font-weight:400">GET /route?from=&to=</small></div>
+          <div class="row">
+            <div style="flex:1"><label>Откуда</label><input id="s-sf" placeholder="Алматы" style="margin-bottom:0"/></div>
+            <div style="flex:1"><label>Куда</label><input id="s-st" placeholder="Астана" style="margin-bottom:0"/></div>
+            <button class="btn-sm btn-ghost" onclick="svcByRoute()">Найти</button>
+          </div>
+          <div class="resp" id="r-sroute">Ответ сервера...</div>
+        </div>
+        <div class="card delay-3">
+          <div class="card-title">💰 Дешевле N тенге <small style="color:var(--muted);font-weight:400">GET /cheap?maxPrice=</small></div>
+          <div class="row">
+            <div style="flex:1"><label>Макс. цена ₸</label><input id="s-maxp" type="number" placeholder="5000" style="margin-bottom:0"/></div>
+            <button class="btn-sm btn-ghost" onclick="svcCheap()">Найти</button>
+          </div>
+          <div class="tbl-wrap" id="cheap-tbl"></div>
+        </div>
+        <div class="card delay-4">
+          <div class="card-title">🗑️ Удалить маршрут <small style="color:var(--muted);font-weight:400">DELETE /api/services/{id}</small></div>
+          <div class="row">
+            <div style="flex:1"><label>ID</label><input id="s-did" placeholder="1" style="margin-bottom:0"/></div>
+            <button class="btn-sm btn-danger" onclick="svcDel()">Удалить</button>
+          </div>
+          <div class="resp" id="r-sdel">Ответ сервера...</div>
+        </div>
+      </div>
+    </div>
+    <div class="card delay-3">
+      <div class="card-title" style="justify-content:space-between">
+        <span>📋 Все маршруты <small style="color:var(--muted);font-weight:400">GET /api/services</small></span>
+        <button class="btn-sm btn-ghost" onclick="svcAll()">↻ Обновить</button>
+      </div>
+      <div class="tbl-wrap" id="svc-tbl"><div class="empty">Нажмите «↻ Обновить»</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ══ FOOTER ══ -->
+<footer>
+  <div>🚌 <strong>Transport Management System</strong> — Қазақстан</div>
+  <div>Разработано: <strong>Нұрмұхамед Жұманазар</strong> · Spring Boot 3.2.5 · Java 17</div>
+</footer>
+
+<script>
+const $ = id => document.getElementById(id);
+function fmt(d) { return typeof d === 'string' ? d : JSON.stringify(d, null, 2); }
+function setR(id, d, err=false) { const e=$(id); e.textContent=fmt(d); e.className='resp'+(err?' err':''); }
+
+function go(id, el) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('nav a').forEach(a => a.classList.remove('active'));
+  $(id).classList.add('active');
+  if (el) el.classList.add('active');
+  window.scrollTo({top:0, behavior:'smooth'});
+  if (id === 'home') loadHome();
+  // Trigger animations
+  document.querySelectorAll('#'+id+' .card, #'+id+' .stat, #'+id+' .page-title').forEach((el,i) => {
+    el.style.animation = 'none';
+    el.offsetHeight;
+    el.style.animation = `fadeUp 0.5s ease ${i*0.07}s both`;
+  });
+}
+
+function badgeBus(s) {
+  const m = {ACTIVE:'b-active', INACTIVE:'b-inactive', MAINTENANCE:'b-maint'};
+  return `<span class="badge ${m[s]||'b-inactive'}">${s}</span>`;
+}
+function badgeTk(t) {
+  const m = {MONTHLY:'b-monthly', STUDENT:'b-student', SINGLE:'b-single'};
+  return `<span class="badge ${m[t]||'b-single'}">${t}</span>`;
+}
+function busTbl(data) {
+  if (!data.length) return '<div class="empty">Список пуст</div>';
+  return `<table><thead><tr><th>ID</th><th>Маршрут №</th><th>Марка</th><th>Мест</th><th>Статус</th></tr></thead><tbody>`+
+    data.map(b=>`<tr><td>${b.id}</td><td>${b.routeNumber}</td><td>${b.brand}</td><td>${b.capacity}</td><td>${badgeBus(b.status)}</td></tr>`).join('')+
+    `</tbody></table>`;
+}
+function passTbl(data) {
+  if (!data.length) return '<div class="empty">Список пуст</div>';
+  return `<table><thead><tr><th>ID</th><th>Имя</th><th>Фамилия</th><th>Email</th><th>Телефон</th><th>Билет</th></tr></thead><tbody>`+
+    data.map(p=>`<tr><td>${p.id}</td><td>${p.firstName}</td><td>${p.lastName}</td><td>${p.email}</td><td>${p.phoneNumber}</td><td>${badgeTk(p.ticketType)}</td></tr>`).join('')+
+    `</tbody></table>`;
+}
+function svcTbl(data) {
+  if (!data.length) return '<div class="empty">Список пуст</div>';
+  return `<table><thead><tr><th>ID</th><th>Маршрут</th><th>Откуда</th><th>Куда</th><th>Отправл.</th><th>Прибыт.</th><th>Цена ₸</th></tr></thead><tbody>`+
+    data.map(s=>`<tr><td>${s.id}</td><td>${s.serviceName}</td><td>${s.routeFrom}</td><td>${s.routeTo}</td><td>${s.departureTime}</td><td>${s.arrivalTime}</td><td><b>${Number(s.price).toLocaleString()}</b></td></tr>`).join('')+
+    `</tbody></table>`;
+}
+
+// ── BUSES ──
+async function busCreate() {
+  try {
+    const r = await fetch('/api/buses',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({routeNumber:$('b-route').value,brand:$('b-brand').value,capacity:+$('b-cap').value,status:$('b-status').value})});
+    setR('r-bcreate', await r.json(), !r.ok);
+  } catch(e){setR('r-bcreate','Ошибка: '+e,true);}
+}
+async function busGet() {
+  try {
+    const r=await fetch('/api/buses/'+$('b-gid').value);
+    r.ok ? setR('r-bget',await r.json()) : setR('r-bget','404 — автобус не найден',true);
+  } catch(e){setR('r-bget','Ошибка: '+e,true);}
+}
+async function busPatch() {
+  try {
+    const r=await fetch(`/api/buses/${$('b-pid').value}/status?status=${$('b-pstat').value}`,{method:'PATCH'});
+    r.ok ? setR('r-bpatch',await r.json()) : setR('r-bpatch','404 — не найден',true);
+  } catch(e){setR('r-bpatch','Ошибка: '+e,true);}
+}
+async function busDel() {
+  try {
+    const r=await fetch('/api/buses/'+$('b-did').value,{method:'DELETE'});
+    r.ok ? setR('r-bdel',await r.text()) : setR('r-bdel','404 — не найден',true);
+  } catch(e){setR('r-bdel','Ошибка: '+e,true);}
+}
+async function busUpdate() {
+  try {
+    const r=await fetch('/api/buses/'+$('b-uid').value,{method:'PUT',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({routeNumber:$('b-uroute').value,brand:$('b-ubrand').value,capacity:+$('b-ucap').value,status:$('b-ustat').value})});
+    r.ok ? setR('r-bupd',await r.json()) : setR('r-bupd','404 — не найден',true);
+  } catch(e){setR('r-bupd','Ошибка: '+e,true);}
+}
+async function busAll() {
+  try {
+    const data=await fetch('/api/buses').then(r=>r.json());
+    $('buses-tbl').innerHTML=busTbl(data);
+  } catch(e){$('buses-tbl').innerHTML='<div class="empty" style="color:#ff8888">Ошибка загрузки</div>';}
+}
+
+// ── PASSENGERS ──
+async function passCreate() {
+  try {
+    const r=await fetch('/api/passengers',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({firstName:$('p-fn').value,lastName:$('p-ln').value,email:$('p-em').value,phoneNumber:$('p-ph').value,ticketType:$('p-tk').value})});
+    setR('r-pcreate',await r.json(),!r.ok);
+  } catch(e){setR('r-pcreate','Ошибка: '+e,true);}
+}
+async function passGet() {
+  try {
+    const r=await fetch('/api/passengers/'+$('p-gid').value);
+    r.ok ? setR('r-pget',await r.json()) : setR('r-pget','404 — не найден',true);
+  } catch(e){setR('r-pget','Ошибка: '+e,true);}
+}
+async function passByTicket() {
+  try {
+    const data=await fetch('/api/passengers/ticket/'+$('p-ftk').value).then(r=>r.json());
+    $('pass-ticket-tbl').innerHTML=passTbl(data);
+  } catch(e){$('pass-ticket-tbl').innerHTML='<div class="empty" style="color:#ff8888">Ошибка</div>';}
+}
+async function passDel() {
+  try {
+    const r=await fetch('/api/passengers/'+$('p-did').value,{method:'DELETE'});
+    r.ok ? setR('r-pdel',await r.text()) : setR('r-pdel','404 — не найден',true);
+  } catch(e){setR('r-pdel','Ошибка: '+e,true);}
+}
+async function passAll() {
+  try {
+    const data=await fetch('/api/passengers').then(r=>r.json());
+    $('pass-tbl').innerHTML=passTbl(data);
+  } catch(e){$('pass-tbl').innerHTML='<div class="empty" style="color:#ff8888">Ошибка загрузки</div>';}
+}
+
+// ── SERVICES ──
+async function svcCreate() {
+  try {
+    const r=await fetch('/api/services',{method:'POST',headers:{'Content-Type':'application/json'},
+      body:JSON.stringify({serviceName:$('s-name').value,routeFrom:$('s-from').value,routeTo:$('s-to').value,departureTime:$('s-dep').value,arrivalTime:$('s-arr').value,price:+$('s-price').value})});
+    setR('r-screate',await r.json(),!r.ok);
+  } catch(e){setR('r-screate','Ошибка: '+e,true);}
+}
+async function svcByRoute() {
+  try {
+    const r=await fetch(`/api/services/route?from=${encodeURIComponent($('s-sf').value)}&to=${encodeURIComponent($('s-st').value)}`);
+    r.ok ? setR('r-sroute',await r.json()) : setR('r-sroute','404 — маршрут не найден',true);
+  } catch(e){setR('r-sroute','Ошибка: '+e,true);}
+}
+async function svcCheap() {
+  try {
+    const data=await fetch('/api/services/cheap?maxPrice='+$('s-maxp').value).then(r=>r.json());
+    $('cheap-tbl').innerHTML=svcTbl(data);
+  } catch(e){$('cheap-tbl').innerHTML='<div class="empty" style="color:#ff8888">Ошибка</div>';}
+}
+async function svcDel() {
+  try {
+    const r=await fetch('/api/services/'+$('s-did').value,{method:'DELETE'});
+    r.ok ? setR('r-sdel',await r.text()) : setR('r-sdel','404 — не найден',true);
+  } catch(e){setR('r-sdel','Ошибка: '+e,true);}
+}
+async function svcAll() {
+  try {
+    const data=await fetch('/api/services').then(r=>r.json());
+    $('svc-tbl').innerHTML=svcTbl(data);
+  } catch(e){$('svc-tbl').innerHTML='<div class="empty" style="color:#ff8888">Ошибка загрузки</div>';}
+}
+
+// ── HOME ──
+async function loadHome() {
+  try {
+    const [buses,pass,svcs]=await Promise.all([
+      fetch('/api/buses').then(r=>r.json()),
+      fetch('/api/passengers').then(r=>r.json()),
+      fetch('/api/services').then(r=>r.json())
+    ]);
+    $('h-buses').textContent=$('s-buses').textContent=buses.length;
+    $('h-pass').textContent=$('s-pass').textContent=pass.length;
+    $('h-svc').textContent=$('s-svc').textContent=svcs.length;
+    $('home-svc-tbl').innerHTML=svcTbl(svcs);
+    $('home-bus-tbl').innerHTML=busTbl(buses);
+  } catch(e){
+    $('home-svc-tbl').innerHTML='<div class="empty">⚠️ Сервер не отвечает. Убедитесь что Spring Boot запущен на порту 9090.</div>';
+  }
+}
+loadHome();
+</script>
+</body>
+</html>
