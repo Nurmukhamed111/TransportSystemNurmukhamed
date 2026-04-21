@@ -1,0 +1,914 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Администраторская Панель - Transport Management System</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1e1e1e 0%, #2d2d2d 100%);
+            color: #fff;
+            min-height: 100vh;
+        }
+
+        .container {
+            display: flex;
+            min-height: 100vh;
+        }
+
+        .sidebar {
+            width: 280px;
+            background: #1a1a1a;
+            padding: 30px 20px;
+            border-right: 2px solid #444;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+        }
+
+        .sidebar h1 {
+            font-size: 24px;
+            margin-bottom: 30px;
+            color: #fff;
+            text-align: center;
+            border-bottom: 2px solid #444;
+            padding-bottom: 15px;
+        }
+
+        .nav-menu {
+            list-style: none;
+        }
+
+        .nav-menu li {
+            margin-bottom: 10px;
+        }
+
+        .nav-menu a {
+            display: block;
+            padding: 12px 15px;
+            color: #b0b0b0;
+            text-decoration: none;
+            border-radius: 5px;
+            transition: all 0.3s ease;
+            cursor: pointer;
+        }
+
+        .nav-menu a:hover,
+        .nav-menu a.active {
+            background: #333;
+            color: #fff;
+            border-left: 4px solid #fff;
+            padding-left: 11px;
+        }
+
+        .main-content {
+            margin-left: 280px;
+            flex: 1;
+            padding: 30px;
+        }
+
+        .header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 30px;
+            background: rgba(255,255,255,0.05);
+            padding: 20px;
+            border-radius: 8px;
+            border: 1px solid #444;
+        }
+
+        .header h2 {
+            font-size: 28px;
+        }
+
+        .logout-btn {
+            background: #ff4444;
+            color: white;
+            border: none;
+            padding: 10px 20px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: background 0.3s ease;
+        }
+
+        .logout-btn:hover {
+            background: #cc0000;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .stat-card {
+            background: linear-gradient(135deg, #2d2d2d 0%, #3a3a3a 100%);
+            padding: 25px;
+            border-radius: 8px;
+            border: 1px solid #444;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+            transition: transform 0.3s ease;
+        }
+
+        .stat-card:hover {
+            transform: translateY(-5px);
+        }
+
+        .stat-card h3 {
+            color: #aaa;
+            font-size: 14px;
+            margin-bottom: 10px;
+            text-transform: uppercase;
+        }
+
+        .stat-card .number {
+            font-size: 32px;
+            font-weight: bold;
+            color: #fff;
+        }
+
+        .content-section {
+            display: none;
+        }
+
+        .content-section.active {
+            display: block;
+            animation: fadeIn 0.3s ease;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .table-container {
+            background: rgba(255,255,255,0.05);
+            border-radius: 8px;
+            border: 1px solid #444;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.3);
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+        }
+
+        th {
+            background: rgba(0,0,0,0.3);
+            padding: 15px;
+            text-align: left;
+            color: #aaa;
+            font-weight: 600;
+            text-transform: uppercase;
+            font-size: 12px;
+            border-bottom: 2px solid #444;
+        }
+
+        td {
+            padding: 15px;
+            border-bottom: 1px solid #333;
+        }
+
+        tr:hover {
+            background: rgba(255,255,255,0.02);
+        }
+
+        .btn {
+            padding: 8px 12px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 12px;
+            transition: all 0.3s ease;
+            margin-right: 5px;
+        }
+
+        .btn-primary {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #45a049;
+        }
+
+        .btn-danger {
+            background: #f44336;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #da190b;
+        }
+
+        .btn-warning {
+            background: #ff9800;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e68900;
+        }
+
+        .badge {
+            display: inline-block;
+            padding: 4px 8px;
+            border-radius: 3px;
+            font-size: 12px;
+            font-weight: 600;
+        }
+
+        .badge-verified {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .badge-unverified {
+            background: #ff9800;
+            color: white;
+        }
+
+        .badge-admin {
+            background: #2196F3;
+            color: white;
+        }
+
+        .badge-user {
+            background: #666;
+            color: white;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.8);
+        }
+
+        .modal.show {
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal-content {
+            background: #2d2d2d;
+            padding: 30px;
+            border-radius: 8px;
+            max-width: 500px;
+            width: 90%;
+            border: 1px solid #444;
+            box-shadow: 0 4px 20px rgba(0,0,0,0.5);
+        }
+
+        .modal-content h3 {
+            margin-bottom: 20px;
+            font-size: 20px;
+        }
+
+        .form-group {
+            margin-bottom: 15px;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 5px;
+            color: #aaa;
+            font-size: 14px;
+        }
+
+        .form-group input,
+        .form-group textarea {
+            width: 100%;
+            padding: 10px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: #fff;
+            font-family: inherit;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus {
+            outline: none;
+            border-color: #fff;
+            box-shadow: 0 0 5px rgba(255,255,255,0.2);
+        }
+
+        .modal-buttons {
+            display: flex;
+            gap: 10px;
+            justify-content: flex-end;
+            margin-top: 20px;
+        }
+
+        .modal-buttons button {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+            font-size: 14px;
+            transition: all 0.3s ease;
+        }
+
+        .btn-submit {
+            background: #4CAF50;
+            color: white;
+        }
+
+        .btn-submit:hover {
+            background: #45a049;
+        }
+
+        .btn-cancel {
+            background: #666;
+            color: white;
+        }
+
+        .btn-cancel:hover {
+            background: #555;
+        }
+
+        .alert {
+            padding: 15px;
+            margin-bottom: 20px;
+            border-radius: 4px;
+            display: none;
+        }
+
+        .alert.show {
+            display: block;
+            animation: slideDown 0.3s ease;
+        }
+
+        @keyframes slideDown {
+            from {
+                opacity: 0;
+                transform: translateY(-10px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .alert-success {
+            background: #4CAF50;
+            color: white;
+            border: 1px solid #45a049;
+        }
+
+        .alert-error {
+            background: #f44336;
+            color: white;
+            border: 1px solid #da190b;
+        }
+
+        .search-box {
+            margin-bottom: 20px;
+        }
+
+        .search-box input {
+            width: 100%;
+            max-width: 300px;
+            padding: 10px;
+            background: #1a1a1a;
+            border: 1px solid #444;
+            border-radius: 4px;
+            color: #fff;
+        }
+
+        .search-box input::placeholder {
+            color: #666;
+        }
+
+        .no-data {
+            text-align: center;
+            padding: 40px;
+            color: #888;
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 200px;
+            }
+
+            .main-content {
+                margin-left: 200px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 12px;
+            }
+
+            th, td {
+                padding: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="sidebar">
+            <h1>TMS Admin</h1>
+            <ul class="nav-menu">
+                <li><a class="nav-link active" data-section="dashboard">📊 Дашборд</a></li>
+                <li><a class="nav-link" data-section="all-users">👥 Все пользователи</a></li>
+                <li><a class="nav-link" data-section="verified-users">✅ Верифицированные</a></li>
+                <li><a class="nav-link" data-section="unverified-users">⏳ Неверифицированные</a></li>
+            </ul>
+        </div>
+
+        <div class="main-content">
+            <div class="header">
+                <h2>Администраторская Панель</h2>
+                <button class="logout-btn" onclick="logout()">Выход</button>
+            </div>
+
+            <div class="alert" id="alert"></div>
+
+            <!-- Dashboard Section -->
+            <div class="content-section active" id="dashboard">
+                <h2>Статистика Системы</h2>
+                <div class="stats-grid" id="statsGrid">
+                    <div class="stat-card">
+                        <h3>Всего пользователей</h3>
+                        <div class="number" id="totalUsersCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Администраторов</h3>
+                        <div class="number" id="totalAdminsCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Верифицировано</h3>
+                        <div class="number" id="verifiedCount">0</div>
+                    </div>
+                    <div class="stat-card">
+                        <h3>Ожидают верификации</h3>
+                        <div class="number" id="unverifiedCount">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- All Users Section -->
+            <div class="content-section" id="all-users">
+                <h2>Все Пользователи</h2>
+                <div class="search-box">
+                    <input type="text" id="searchUsers" placeholder="Поиск по имени или email...">
+                </div>
+                <div class="table-container">
+                    <table id="allUsersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Имя</th>
+                                <th>Email</th>
+                                <th>Телефон</th>
+                                <th>Роль</th>
+                                <th>Статус</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="allUsersBody">
+                            <tr><td colspan="7" class="no-data">Загрузка...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Verified Users Section -->
+            <div class="content-section" id="verified-users">
+                <h2>Верифицированные Пользователи</h2>
+                <div class="table-container">
+                    <table id="verifiedUsersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Имя</th>
+                                <th>Email</th>
+                                <th>Телефон</th>
+                                <th>Роль</th>
+                                <th>Дата регистрации</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="verifiedUsersBody">
+                            <tr><td colspan="7" class="no-data">Загрузка...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- Unverified Users Section -->
+            <div class="content-section" id="unverified-users">
+                <h2>Неверифицированные Пользователи</h2>
+                <div class="table-container">
+                    <table id="unverifiedUsersTable">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>Имя</th>
+                                <th>Email</th>
+                                <th>Телефон</th>
+                                <th>Дата регистрации</th>
+                                <th>Действия</th>
+                            </tr>
+                        </thead>
+                        <tbody id="unverifiedUsersBody">
+                            <tr><td colspan="6" class="no-data">Загрузка...</td></tr>
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Edit User Modal -->
+    <div class="modal" id="editModal">
+        <div class="modal-content">
+            <h3>Редактировать пользователя</h3>
+            <div class="form-group">
+                <label>ID:</label>
+                <input type="text" id="editUserId" disabled>
+            </div>
+            <div class="form-group">
+                <label>Имя:</label>
+                <input type="text" id="editFirstName">
+            </div>
+            <div class="form-group">
+                <label>Фамилия:</label>
+                <input type="text" id="editLastName">
+            </div>
+            <div class="form-group">
+                <label>Телефон:</label>
+                <input type="text" id="editPhoneNumber">
+            </div>
+            <div class="modal-buttons">
+                <button class="btn-cancel" onclick="closeModal()">Отмена</button>
+                <button class="btn-submit" onclick="saveUserChanges()">Сохранить</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const API_URL = 'http://localhost:9090/api';
+        let adminToken = null;
+
+        document.addEventListener('DOMContentLoaded', function() {
+            // Проверяем, залогинен ли администратор
+            const token = localStorage.getItem('adminToken');
+            if (!token) {
+                showLoginPrompt();
+            } else {
+                adminToken = token;
+                loadDashboard();
+                loadAllUsers();
+            }
+
+            // Обработчики навигации
+            document.querySelectorAll('.nav-link').forEach(link => {
+                link.addEventListener('click', function(e) {
+                    e.preventDefault();
+                    const section = this.dataset.section;
+                    showSection(section);
+
+                    document.querySelectorAll('.nav-link').forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+
+                    // Загружаем данные для выбранной секции
+                    if (section === 'dashboard') {
+                        loadDashboard();
+                    } else if (section === 'all-users') {
+                        loadAllUsers();
+                    } else if (section === 'verified-users') {
+                        loadVerifiedUsers();
+                    } else if (section === 'unverified-users') {
+                        loadUnverifiedUsers();
+                    }
+                });
+            });
+
+            // Поиск пользователей
+            document.getElementById('searchUsers').addEventListener('input', filterUsers);
+        });
+
+        function showLoginPrompt() {
+            const password = prompt('Введите пароль администратора:');
+            if (password) {
+                loginAdmin(password);
+            } else {
+                showAlert('Вход отменен', 'error');
+            }
+        }
+
+        function loginAdmin(password) {
+            fetch(`${API_URL}/admin/login?password=${password}`, {
+                method: 'POST'
+            })
+            .then(response => response.json())
+            .then(data => {
+                if (data.token) {
+                    adminToken = data.token;
+                    localStorage.setItem('adminToken', adminToken);
+                    showAlert('Добро пожаловать в админ-панель!', 'success');
+                    loadDashboard();
+                    loadAllUsers();
+                } else {
+                    showAlert(data.error || 'Ошибка входа', 'error');
+                    setTimeout(showLoginPrompt, 1000);
+                }
+            })
+            .catch(error => {
+                showAlert('Ошибка подключения: ' + error.message, 'error');
+                setTimeout(showLoginPrompt, 1000);
+            });
+        }
+
+        function showSection(sectionId) {
+            document.querySelectorAll('.content-section').forEach(section => {
+                section.classList.remove('active');
+            });
+            document.getElementById(sectionId).classList.add('active');
+        }
+
+        function loadDashboard() {
+            fetch(`${API_URL}/admin/dashboard-stats`)
+            .then(response => response.json())
+            .then(data => {
+                document.getElementById('totalUsersCount').textContent = data.totalUsers;
+                document.getElementById('totalAdminsCount').textContent = data.totalAdmins;
+                document.getElementById('verifiedCount').textContent = data.verifiedUsers;
+                document.getElementById('unverifiedCount').textContent = data.unverifiedUsers;
+            })
+            .catch(error => console.error('Ошибка при загрузке статистики:', error));
+        }
+
+        function loadAllUsers() {
+            fetch(`${API_URL}/admin/users/all`)
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('allUsersBody');
+                tbody.innerHTML = '';
+
+                if (data.users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="no-data">Нет пользователей</td></tr>';
+                    return;
+                }
+
+                data.users.forEach(user => {
+                    const row = document.createElement('tr');
+                    row.innerHTML = `
+                        <td>${user.id}</td>
+                        <td>${user.firstName} ${user.lastName}</td>
+                        <td>${user.email}</td>
+                        <td>${user.phoneNumber}</td>
+                        <td><span class="badge badge-${user.role.toLowerCase()}">${user.role}</span></td>
+                        <td><span class="badge ${user.isVerified ? 'badge-verified' : 'badge-unverified'}">${user.isVerified ? 'Верифицирован' : 'Не верифицирован'}</span></td>
+                        <td>
+                            <button class="btn btn-primary" onclick="editUser(${user.id})">Изменить</button>
+                            ${user.role === 'USER' ? `<button class="btn btn-warning" onclick="makeAdmin(${user.id})">Админ</button>` : `<button class="btn btn-warning" onclick="removeAdmin(${user.id})">Обычный</button>`}
+                            <button class="btn btn-danger" onclick="deleteUser(${user.id})">Удалить</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => console.error('Ошибка при загрузке пользователей:', error));
+        }
+
+        function loadVerifiedUsers() {
+            fetch(`${API_URL}/admin/users/verified`)
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('verifiedUsersBody');
+                tbody.innerHTML = '';
+
+                if (data.users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="7" class="no-data">Нет верифицированных пользователей</td></tr>';
+                    return;
+                }
+
+                data.users.forEach(user => {
+                    const row = document.createElement('tr');
+                    const createdAt = new Date(user.createdAt).toLocaleDateString('ru-RU');
+                    row.innerHTML = `
+                        <td>${user.id}</td>
+                        <td>${user.firstName} ${user.lastName}</td>
+                        <td>${user.email}</td>
+                        <td>${user.phoneNumber}</td>
+                        <td><span class="badge badge-${user.role.toLowerCase()}">${user.role}</span></td>
+                        <td>${createdAt}</td>
+                        <td>
+                            <button class="btn btn-danger" onclick="deleteUser(${user.id})">Удалить</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => console.error('Ошибка при загрузке верифицированных пользователей:', error));
+        }
+
+        function loadUnverifiedUsers() {
+            fetch(`${API_URL}/admin/users/unverified`)
+            .then(response => response.json())
+            .then(data => {
+                const tbody = document.getElementById('unverifiedUsersBody');
+                tbody.innerHTML = '';
+
+                if (data.users.length === 0) {
+                    tbody.innerHTML = '<tr><td colspan="6" class="no-data">Нет неверифицированных пользователей</td></tr>';
+                    return;
+                }
+
+                data.users.forEach(user => {
+                    const row = document.createElement('tr');
+                    const createdAt = new Date(user.createdAt).toLocaleDateString('ru-RU');
+                    row.innerHTML = `
+                        <td>${user.id}</td>
+                        <td>${user.firstName} ${user.lastName}</td>
+                        <td>${user.email}</td>
+                        <td>${user.phoneNumber}</td>
+                        <td>${createdAt}</td>
+                        <td>
+                            <button class="btn btn-danger" onclick="deleteUser(${user.id})">Удалить</button>
+                        </td>
+                    `;
+                    tbody.appendChild(row);
+                });
+            })
+            .catch(error => console.error('Ошибка при загрузке неверифицированных пользователей:', error));
+        }
+
+        function editUser(userId) {
+            fetch(`${API_URL}/admin/users/${userId}`)
+            .then(response => response.json())
+            .then(user => {
+                document.getElementById('editUserId').value = user.id;
+                document.getElementById('editFirstName').value = user.firstName;
+                document.getElementById('editLastName').value = user.lastName;
+                document.getElementById('editPhoneNumber').value = user.phoneNumber;
+                document.getElementById('editModal').classList.add('show');
+                document.getElementById('editModal').dataset.userId = userId;
+            })
+            .catch(error => {
+                showAlert('Ошибка при загрузке данных пользователя', 'error');
+            });
+        }
+
+        function saveUserChanges() {
+            const userId = document.getElementById('editModal').dataset.userId;
+            const updatedUser = {
+                firstName: document.getElementById('editFirstName').value,
+                lastName: document.getElementById('editLastName').value,
+                phoneNumber: document.getElementById('editPhoneNumber').value
+            };
+
+            fetch(`${API_URL}/admin/users/${userId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify(updatedUser)
+            })
+            .then(response => response.json())
+            .then(data => {
+                showAlert('Пользователь успешно обновлен', 'success');
+                closeModal();
+                loadAllUsers();
+                loadVerifiedUsers();
+            })
+            .catch(error => {
+                showAlert('Ошибка при обновлении пользователя', 'error');
+            });
+        }
+
+        function makeAdmin(userId) {
+            if (confirm('Вы уверены, что хотите сделать этого пользователя администратором?')) {
+                fetch(`${API_URL}/admin/users/${userId}/make-admin`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showAlert('Пользователь получил права администратора', 'success');
+                    loadAllUsers();
+                    loadDashboard();
+                })
+                .catch(error => showAlert('Ошибка при изменении прав', 'error'));
+            }
+        }
+
+        function removeAdmin(userId) {
+            if (confirm('Вы уверены, что хотите отозвать права администратора?')) {
+                fetch(`${API_URL}/admin/users/${userId}/remove-admin`, {
+                    method: 'POST'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showAlert('Права администратора отозваны', 'success');
+                    loadAllUsers();
+                    loadDashboard();
+                })
+                .catch(error => showAlert('Ошибка при изменении прав', 'error'));
+            }
+        }
+
+        function deleteUser(userId) {
+            if (confirm('Вы уверены, что хотите удалить этого пользователя? Это действие необратимо!')) {
+                fetch(`${API_URL}/admin/users/${userId}`, {
+                    method: 'DELETE'
+                })
+                .then(response => response.json())
+                .then(data => {
+                    showAlert('Пользователь успешно удален', 'success');
+                    loadAllUsers();
+                    loadVerifiedUsers();
+                    loadUnverifiedUsers();
+                    loadDashboard();
+                })
+                .catch(error => showAlert('Ошибка при удалении пользователя', 'error'));
+            }
+        }
+
+        function filterUsers() {
+            const searchTerm = document.getElementById('searchUsers').value.toLowerCase();
+            const table = document.getElementById('allUsersTable');
+            const rows = table.getElementsByTagName('tbody')[0].getElementsByTagName('tr');
+
+            Array.from(rows).forEach(row => {
+                const text = row.textContent.toLowerCase();
+                row.style.display = text.includes(searchTerm) ? '' : 'none';
+            });
+        }
+
+        function closeModal() {
+            document.getElementById('editModal').classList.remove('show');
+        }
+
+        function logout() {
+            if (confirm('Вы уверены, что хотите выйти?')) {
+                localStorage.removeItem('adminToken');
+                location.reload();
+            }
+        }
+
+        function showAlert(message, type) {
+            const alertBox = document.getElementById('alert');
+            alertBox.textContent = message;
+            alertBox.className = `alert alert-${type} show`;
+
+            setTimeout(() => {
+                alertBox.classList.remove('show');
+            }, 4000);
+        }
+
+        // Закрываем модальное окно при клике вне его
+        window.addEventListener('click', function(event) {
+            const modal = document.getElementById('editModal');
+            if (event.target === modal) {
+                closeModal();
+            }
+        });
+
+        // Автоматически обновляем данные каждые 30 секунд
+        setInterval(() => {
+            loadDashboard();
+            const activeSection = document.querySelector('.content-section.active').id;
+            if (activeSection === 'dashboard') {
+                loadDashboard();
+            } else if (activeSection === 'all-users') {
+                loadAllUsers();
+            } else if (activeSection === 'verified-users') {
+                loadVerifiedUsers();
+            } else if (activeSection === 'unverified-users') {
+                loadUnverifiedUsers();
+            }
+        }, 30000);
+    </script>
+</body>
+</html>
+
